@@ -23,6 +23,11 @@ if (!/^\s*\{/.test(packageText) || /^\s*import\s/m.test(packageText) || /useEffe
   throw new Error('ERRO CRÍTICO: package.json não é JSON puro ou recebeu conteúdo de outro arquivo.')
 }
 const pkg = JSON.parse(packageText)
+const tsNode = JSON.parse(fs.readFileSync('tsconfig.node.json', 'utf8'))
+if (tsNode.compilerOptions?.allowImportingTsExtensions && !tsNode.compilerOptions?.noEmit && !tsNode.compilerOptions?.emitDeclarationOnly) {
+  throw new Error('tsconfig.node.json inválido para Netlify/TypeScript: allowImportingTsExtensions exige noEmit ou emitDeclarationOnly.')
+}
+
 if (pkg.name !== 'forma-3d') throw new Error('Nome do package inesperado.')
 if (pkg.scripts?.dev !== 'vite --host 0.0.0.0 --port 5173') throw new Error('Script dev inválido.')
 if (pkg.stackblitz?.startCommand !== 'npm run dev') throw new Error('startCommand do StackBlitz inválido.')
@@ -39,8 +44,8 @@ if (!html.startsWith('<!doctype html>') || !html.includes('/main.tsx') || !html.
 
 const catalog = fs.readFileSync('catalog.ts', 'utf8')
 const imageRefs = [...catalog.matchAll(/new URL\('\.\/([^']+\.svg)'/g)].map((m) => m[1])
-if (imageRefs.length !== 13 || new Set(imageRefs).size !== 13) {
-  throw new Error(`Catálogo deve referenciar 13 imagens SVG locais únicas; encontrou ${imageRefs.length}.`)
+if (imageRefs.length !== 14 || new Set(imageRefs).size !== 14) {
+  throw new Error(`Catálogo deve referenciar 14 imagens SVG locais únicas; encontrou ${imageRefs.length}.`)
 }
 for (const file of imageRefs) {
   const svg = fs.readFileSync(file, 'utf8')

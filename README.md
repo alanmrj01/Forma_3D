@@ -1,4 +1,4 @@
-# Forma 3D — MVP 1.3.2
+# Forma 3D — MVP 1.3.4
 
 Site React + Vite + TypeScript para catálogo e personalização de estatuetas, com viewer 3D livre, referências visuais reais e uso mínimo de IA.
 
@@ -104,8 +104,14 @@ Os arquivos do frontend e os assets visuais usados pelo Vite ficam diretamente n
 
 
 ### Inicialização automática no StackBlitz
-A versão 1.3.2 mantém `.stackblitzrc` explícito e scripts `dev`/`start`. O projeto não inclui `package-lock.json`; o StackBlitz gera o lock a partir do `package.json` válido ao instalar as dependências.
+A versão 1.3.4 mantém `.stackblitzrc` explícito e scripts `dev`/`start`. O projeto não inclui `package-lock.json`; o StackBlitz gera o lock a partir do `package.json` válido ao instalar as dependências.
 
 
-## Proteção StackBlitz 1.3.2
+## Proteção StackBlitz / Netlify 1.3.4
 Esta distribuição não contém imagens JPG/PNG/WEBP nem GLB binário. As imagens são SVGs locais autocontidos e o modelo 3D é armazenado em Base64 textual. Isso reduz o risco de um upload ao GitHub substituir um `.tsx` por um arquivo binário. `npm run dev` executa `verify-project.mjs` antes de iniciar o Vite.
+
+
+## Correção Netlify 1.3.4
+
+- `tsconfig.node.json` mantém `allowImportingTsExtensions` com `noEmit: true`, combinação válida para TypeScript 5.6 e que elimina o erro TS5096 no `tsc -b`.
+- `verify-project.mjs` valida essa condição antes do deploy e também reconhece as 14 imagens SVG locais atuais do catálogo.
