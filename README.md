@@ -1,4 +1,4 @@
-# Forma 3D — MVP 1.3.1
+# Forma 3D — MVP 1.3.2
 
 Site React + Vite + TypeScript para catálogo e personalização de estatuetas, com viewer 3D livre, referências visuais reais e uso mínimo de IA.
 
@@ -104,8 +104,8 @@ Os arquivos do frontend e os assets visuais usados pelo Vite ficam diretamente n
 
 
 ### Inicialização automática no StackBlitz
-A versão 1.3.1 mantém `.stackblitzrc` explícito e scripts `dev`/`start`. O projeto não inclui `package-lock.json`; o StackBlitz gera o lock a partir do `package.json` válido ao instalar as dependências.
+A versão 1.3.2 mantém `.stackblitzrc` explícito e scripts `dev`/`start`. O projeto não inclui `package-lock.json`; o StackBlitz gera o lock a partir do `package.json` válido ao instalar as dependências.
 
 
-## Proteção StackBlitz 1.3.1
+## Proteção StackBlitz 1.3.2
 Esta distribuição não contém imagens JPG/PNG/WEBP nem GLB binário. As imagens são SVGs locais autocontidos e o modelo 3D é armazenado em Base64 textual. Isso reduz o risco de um upload ao GitHub substituir um `.tsx` por um arquivo binário. `npm run dev` executa `verify-project.mjs` antes de iniciar o Vite.
