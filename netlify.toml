@@ -1,17 +1,27 @@
-[build]
-  command = "npm run build"
-  publish = "dist"
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1b2d24" />
+    <meta name="description" content="Forma 3D: transforme imagens, ideias e referências em estatuetas personalizadas com prévia 3D interativa antes da produção." />
+    <title>Forma 3D — Sua referência em uma peça única</title>
+  </head>
+  <body>
+    <div id="root"></div>
 
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"
+    <!-- Netlify Forms: formulário estático para detecção no deploy -->
+    <form name="pedido-personalizado" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="pedido-personalizado" />
+      <input name="nome" />
+      <input name="email" />
+      <input name="whatsapp" />
+      <input name="categoria" />
+      <input name="tamanho" />
+      <textarea name="descricao"></textarea>
+      <textarea name="conceito"></textarea>
+    </form>
 
-[[redirects]]
-  from = "/api/gemini-concept"
-  to = "/.netlify/functions/gemini-concept"
-  status = 200
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

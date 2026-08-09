@@ -1,19 +1,42 @@
-# Forma 3D — configuração segura do Gemini na Netlify
-
-1. Abra o projeto na Netlify.
-2. Entre em **Site configuration > Environment variables**.
-3. Crie `GEMINI_API_KEYS`.
-4. Cole nela, separadas por vírgula, as mesmas chaves privadas que já são usadas pelo ERP 44.9.
-5. Crie `GEMINI_MODELOS` com `gemini-2.5-flash,gemini-2.5-flash-lite`.
-6. Opcionalmente mantenha os limites padrão abaixo:
-   - `MAX_CHAVES_POR_MODELO_ALTA_DEMANDA=1`
-   - `MAX_CHAVES_POR_MODELO_REDE=2`
-   - `MAX_CHAVES_POR_MODELO_SERVIDOR=1`
-   - `CIRCUIT_BREAKER_SERVIDOR_SEGUNDOS=10`
-7. Faça um novo deploy.
-
-## Segurança
-
-Nunca coloque as chaves em `App.tsx`, `Customizer.tsx`, `.env` versionado ou qualquer arquivo dentro de `public/`. A chamada do navegador vai para `/api/gemini-concept`; a Netlify Function lê o segredo apenas no servidor.
-
-O arquivo `.env.example` contém somente os nomes das variáveis e pode permanecer no repositório.
+a9f80cd395da3bfd8f4d0ddcb4490bd8203b9be05a16209d99dcec74c9cb11a4  .env.example
+463e71f039e6e2b38030f2505555131ff1b40ec3b3472753662fc4f5780052b4  .gitattributes
+c19127fb52a9d1139c49d43ab2b7574490b31088790a8d20bc0be41670dc8b86  .gitignore
+c0ce28ac800773efb43ee1a8a207df82089cc9a9e0d91bc973942beee1b3cfb4  .npmrc
+d12fe9bdc4bc477810ae5540c271909a2439b102216d57c24278eca74ed48510  .stackblitzrc
+e0a0507ec88b17a6123a6836debbd96df8c5b848e408d5709c7a45bb5fa1b716  App.tsx
+9213a54680e207f606f306472380634dd88801f57d091b146bf3cfc86b98acc2  CONFIGURAR_GEMINI_NETLIFY.md
+f87f26b84fc5ee465aff54f9e727ab7ae03cae9a75e101f5797dee5fd7454ec6  Customizer.tsx
+094c314e14baa5a1c6895115f3bfb00c7d74347f0edb03a4eb2695b44c818d4a  README.md
+9267ceec20a55f1770e7ac9aede95e02c78ab04840bd9800c2fcf14b8c696f54  StatueViewer.tsx
+9b449d73632db97a73654c48273f8e0b67c3f9bde3400226863facde43bd8bbd  VALIDAR_PROJETO.bat
+83fc029bc1363f664066825635b003dafb87453f7e988500b010c11c6a55b74b  arquitetura-casa.svg
+7f7a85134beee069bfbc709bba9d8b9500f405df12ccc3f75faad8e076e5a13c  autoral-figurine.svg
+79c09e857470a5a726da92585da63c6f31d11018e7297d973a8e58a03c6bf336  catalog.ts
+f8723b9e6379990422eafbca4f262cf9152edba4253df3a9ce96d6ae152115b3  concept.ts
+370d75b8a4135477d3999f9e378a672cf1f0319489708e425b81c4d282c6c8a3  creditos-imagens.html
+2e7c7ca0544c734a0320aa72b194785ed9dddb852cfb798f07ea2e4f84a5d61a  iemanja-model.b64.txt
+1f0b55628d0e5a5886abe1a8ee64d7b7b49285908c2b852dc018f51514373986  iemanja-preview.svg
+bde6c176a88b05ce9dbf613ebe9a3c3ffe8401e5804c9c31a50cb12566cc13d2  index.html
+2b8508631d373170407ab684b50d7907b145ce7d647290e39a1da49673d8bd64  main.tsx
+e33dddded924337000b5cbaed4b7444f01ae8628eed7eb8f68d7fa0bf6faa3bc  netlify/functions/gemini-concept.mjs
+43a072e40eb6254e75eb16ef1403fac62a9c7b6a3dca9c7e07f03acfdd9320f9  netlify.toml
+ffb93b48365438daf19b2b481f39be700b79ee00fe333392a119740ccfdd28af  package.json
+84f202d6a8c48c615f6435dd338c60aa373a5e262c9375d9234dd344fe482465  pessoas-casal.svg
+df1f9a89e2d81caa1f3b4895d260fbdfc651c922c635e3651aa124bc3425698c  pessoas-memorial.svg
+436ff33e1328dc4c326f041a44c08caaeec864d054b9582d8723b4470cabc0df  pessoas-profissao.svg
+126821e3a1df62ccc250ad75bc03ff5a5a9dc6a0ba6d5896a78ec908848f56b8  pet-cachorro.svg
+9ebfd708cea90f737924e5c99ce5cea6010b5b0df0829c9065874ffb78345b4e  religioso-buddha.svg
+1426d6b6d0b78a6f5cd980e799b4065d31ef59efbab0497077df5b3343959f71  religioso-eshu-wellcome.svg
+3abd4a99420954284c5d8e8857195a139188299c87729c263741eb2ae4ebf568  religioso-maria.svg
+6f8e6ea2f8a22021d467f7f53e7c461395e19ffd9b8597f7ed5ea97f847b386e  religioso-orisha-bosque.svg
+b2a7ca22e71ec06084cf8ac12157a2398b8b50b931afce273169df8a5a6e0226  religioso-orishas-abeokuta.svg
+30fce8e98843775a6df580eb43e8d8fbc73b2f24ab74623e4403bd26d757b643  religioso-xango-3d.svg
+27b0061d10acf6f362b5da7b5eee3cc4ed75ad792ae09ee8a36511c97e9c0b22  statueFactory.ts
+7968a9fbdc666d64da2f098ade0849e96a39fee2627467e785beb65417f69abf  styles.css
+ab427988a61c9506c01720dbd773dded9e6495c09ebc7da1b1658fb503c337ad  tsconfig.app.json
+770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808  tsconfig.json
+4d899360a26430461f39fa0b9297a566eab26e2fc53c28c6eb34d3c5f344d9c6  tsconfig.node.json
+755c216b19fbaedad25c0ec0c1d45f5536c859ad2374968fee121c311ad512c2  types.ts
+0f07dd060ea643594e6d77766eba15d1a6860e4954ba31038e34034991021ee6  veiculo-moto.svg
+450799e668f04de8d9b5a0743094834b830250b0b190553a15ccd1069e60abaa  verify-project.mjs
+6dc0ce25c4170ac9fbadb4dbd19ca5c2ceb57b9c5efc5090b82e2923f53dd679  vite.config.ts
