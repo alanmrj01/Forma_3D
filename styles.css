@@ -1,14 +1,15 @@
 {
   "name": "forma-3d",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
+    "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "typecheck": "tsc -b --pretty false",
-    "verify": "node verify-project.mjs"
+    "verify": "node verify-project.mjs",
+    "start": "vite --host 0.0.0.0"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -24,6 +25,8 @@
     "vite": "5.4.11"
   },
   "stackblitz": {
-    "startCommand": "npm run dev"
+    "installDependencies": true,
+    "startCommand": "npm run dev",
+    "compileTrigger": "auto"
   }
 }

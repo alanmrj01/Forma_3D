@@ -1,4 +1,4 @@
-# Forma 3D — MVP 1.2.0
+# Forma 3D — MVP 1.2.1
 
 Site React + Vite + TypeScript para catálogo e personalização de estatuetas, com viewer 3D livre, referências visuais reais e uso mínimo de IA.
 
@@ -101,3 +101,7 @@ Antes do deploy, configure as variáveis descritas em `CONFIGURAR_GEMINI_NETLIFY
 ## Estrutura
 
 Os arquivos principais do frontend ficam na raiz para reduzir problemas de importação no StackBlitz/GitHub. Pastas adicionais existem apenas para recursos que precisam delas (`public/catalog` e `netlify/functions`).
+
+
+### Inicialização automática no StackBlitz
+A versão 1.2.1 inclui `.stackblitzrc` explícito e scripts `dev`/`start` para reforçar a inicialização automática após a instalação das dependências.

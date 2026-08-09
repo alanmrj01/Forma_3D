@@ -1,7 +1,5 @@
-node_modules/
-dist/
-.netlify/
-.env
-.env.*
-!.env.example
-.DS_Store
+{
+  "installDependencies": true,
+  "startCommand": "npm run dev",
+  "compileTrigger": "auto"
+}
