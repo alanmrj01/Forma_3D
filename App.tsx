@@ -1,33 +1,264 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex" />
-  <title>Forma 3D — Créditos das imagens</title>
-  <style>
-    :root{font-family:Inter,system-ui,sans-serif;color:#18201a;background:#f5f0e7}*{box-sizing:border-box}body{margin:0}.wrap{width:min(940px,calc(100% - 32px));margin:0 auto;padding:48px 0 70px}a{color:#49633c}h1{font:500 clamp(2.2rem,6vw,4.5rem)/1 Georgia,serif;margin:0 0 14px}p{color:#626960;line-height:1.65}.card{background:#fff;border:1px solid rgba(24,32,26,.1);border-radius:20px;padding:18px;margin:12px 0}.card strong{display:block;margin-bottom:6px}.card small{display:block;color:#697168;line-height:1.5}.back{display:inline-block;margin-bottom:26px;font-weight:800;text-decoration:none}.note{padding:16px;border-radius:18px;background:#e7eddf}.license{font-weight:700;color:#4f6444}
-  </style>
-</head>
-<body>
-  <main class="wrap">
-    <a class="back" href="/">← Voltar para Forma 3D</a>
-    <h1>Créditos das imagens</h1>
-    <p class="note">As imagens do catálogo são referências visuais reais obtidas em acervos com licenças abertas. Para desempenho do site, alguns arquivos foram apenas redimensionados/comprimidos e podem aparecer com recorte responsivo via CSS. Essas imagens não representam produtos já fabricados pela Forma 3D.</p>
+import { useEffect, useMemo, useState } from 'react'
+import { catalogItems, groups } from './catalog'
+import { Customizer } from './Customizer'
+import type { CatalogItem } from './types'
+import './styles.css'
 
-    <div class="card"><strong>Oxum — escultura de Carybé, Museu Afro-Brasileiro, Salvador</strong><small>Foto: Jurema Oliveira. <span class="license">Domínio público.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Oxun.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>Figura em madeira representando Eshu, Nigéria</strong><small>Wellcome Collection / Science Museum. <span class="license">CC BY 4.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Wooden_figure_representing_the_god_Eshu,_Nigeria,_1880-1920_Wellcome_L0057651.jpg" rel="noreferrer">Wikimedia Commons</a>. Licença: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">Creative Commons BY 4.0</a>.</small></div>
-    <div class="card"><strong>Orishas em Abeokuta</strong><small>Autor: Omoeko Media. <span class="license">CC BY-SA 4.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Orishas_in_Abeokuta.jpg" rel="noreferrer">Wikimedia Commons</a>. Licença: <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">Creative Commons BY-SA 4.0</a>.</small></div>
-    <div class="card"><strong>Escultura de Orisha no bosque sagrado de Osun-Osogbo</strong><small>Autor da foto: Cheeka 2.0. <span class="license">CC BY-SA 4.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Statue_of_an_Orisha_at_the_osun-osogbo_sacred_Grove.jpg" rel="noreferrer">Wikimedia Commons</a>. Licença: <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">Creative Commons BY-SA 4.0</a>.</small></div>
-    <div class="card"><strong>Statue of Mary, the Blessed Virgin</strong><small>Autor: HenryPho17. <span class="license">CC0 1.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Statue_of_Mary,_the_Blessed_Virgin.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>Buddha statue, Wat Pho</strong><small>Autor: Boonlert Aroonpiboon. <span class="license">CC0 1.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Buddha_statue.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>Terracotta dog figurine</strong><small>Metropolitan Museum of Art. <span class="license">CC0 1.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Terracotta_dog_(%3F)_figurine_with_suspension_hole_MET_DP364710.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>Chinese Couple — figuras de porcelana</strong><small>Metropolitan Museum of Art. <span class="license">CC0 1.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Chinese_Couple_MET_DT7147.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>Escultura de Dr. Moshe Beilinson</strong><small>Foto: Nizzan Cohen; escultura de Batia Lishansky. <span class="license">Foto disponibilizada em CC0 1.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Dr._Moshe_Beilinson_sculpure_02.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>Marble portrait bust of a woman</strong><small>Metropolitan Museum of Art. <span class="license">CC0 1.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Marble_portrait_bust_of_a_woman_MET_DP345017.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>1973 Honda CL-125S</strong><small>Foto: Pinksailmatt. <span class="license">CC0 / domínio público.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:1973_Honda_CL-125S.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>Model of Villa pod Jedlami</strong><small>Regional Digitalisation Workshop MIC / Małopolska’s Virtual Museums Project. <span class="license">Domínio público.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Model_of_Villa_pod_Jedlami.jpeg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-    <div class="card"><strong>Toy in the form of a male figure</strong><small>Metropolitan Museum of Art. <span class="license">CC0 1.0.</span> Fonte: <a href="https://commons.wikimedia.org/wiki/File:Toy_in_the_form_of_a_male(%3F)_figure_MET_DP364725.jpg" rel="noreferrer">Wikimedia Commons</a>.</small></div>
-  </main>
-</body>
-</html>
+function scrollTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+export default function App() {
+  const [activeGroup, setActiveGroup] = useState('Todos')
+  const [selectedItem, setSelectedItem] = useState<CatalogItem | null>(catalogItems[0])
+
+  const filtered = useMemo(
+    () => activeGroup === 'Todos' ? catalogItems : catalogItems.filter(item => item.group === activeGroup),
+    [activeGroup],
+  )
+
+  const heroItem = selectedItem ?? catalogItems[0]
+
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-visible')
+        observer.unobserve(entry.target)
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -28px' })
+    nodes.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [activeGroup])
+
+  const selectItem = (item: CatalogItem) => {
+    setSelectedItem(item)
+    window.setTimeout(() => scrollTo('criar'), 60)
+  }
+
+  return (
+    <div className="site-shell">
+      <header className="header">
+        <div className="container header-inner">
+          <a className="brand" href="#top" aria-label="Forma 3D">
+            <span className="brand-mark">3D</span>
+            <span>
+              <b>FORMA 3D</b>
+              <small>PERSONALIZAÇÃO SOB MEDIDA</small>
+            </span>
+          </a>
+          <nav>
+            <button onClick={() => scrollTo('catalogo')}>Catálogo</button>
+            <button onClick={() => scrollTo('como-funciona')}>Como funciona</button>
+            <button className="header-cta" onClick={() => scrollTo('criar')}>Criar minha peça</button>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero" id="top">
+          <div className="hero-orb hero-orb--one" />
+          <div className="hero-orb hero-orb--two" />
+          <div className="container hero-grid">
+            <div className="hero-copy">
+              <span className="eyebrow eyebrow--light">CATÁLOGO REAL + PRÉVIA 3D INTERATIVA</span>
+              <h1>
+                Personalize uma peça com a sua referência.<br />
+                <em>Veja a ideia ganhar forma antes de pedir a produção.</em>
+              </h1>
+              <p>
+                Na Forma 3D, você pode começar por uma imagem do catálogo, enviar sua própria referência
+                ou descrever a peça. O sistema monta uma prévia 3D navegável para ajudar na decisão antes do orçamento.
+              </p>
+              <div className="hero-actions">
+                <button className="button button--light" onClick={() => scrollTo('criar')}>Criar minha peça agora</button>
+                <button className="button button--ghost" onClick={() => scrollTo('catalogo')}>Ver nichos e inspirações</button>
+              </div>
+              <div className="hero-trust">
+                <span>visualização 3D livre</span>
+                <span>referências reais de catálogo</span>
+                <span>produção sob aprovação</span>
+              </div>
+            </div>
+
+            <div className="hero-media">
+              <article className="hero-preview-card float-card">
+                <div className="hero-preview-badge">Amostra do catálogo</div>
+                <img src={heroItem.imageSrc} alt={heroItem.imageAlt} className="hero-preview-image" />
+                <div className="hero-preview-copy">
+                  <span>{heroItem.subgroup}</span>
+                  <strong>{heroItem.title}</strong>
+                  <p>{heroItem.description}</p>
+                </div>
+              </article>
+              <article className="hero-info-card hero-info-card--top float-card">
+                <span>Experiência profissional</span>
+                <strong>Hover, movimento e seleção visual por nicho</strong>
+              </article>
+              <article className="hero-info-card hero-info-card--bottom float-card">
+                <span>Fluxo objetivo</span>
+                <strong>Escolha uma imagem → gere a prévia → ajuste → peça orçamento</strong>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="catalog-section section" id="catalogo">
+          <div className="container">
+            <div className="section-heading" data-reveal>
+              <span className="eyebrow">CATÁLOGO DE INSPIRAÇÕES</span>
+              <h2>Escolha por nicho. <em>Clique na imagem e leve a referência para o 3D.</em></h2>
+              <p>
+                Selecionamos amostras com linguagem visual que funciona bem para esse mercado: produto em ambiente,
+                close clean, acabamento premium e visual de presente personalizado.
+              </p>
+            </div>
+
+            <div className="group-tabs">
+              {groups.map(group => (
+                <button
+                  key={group}
+                  className={activeGroup === group ? 'is-active' : ''}
+                  onClick={() => setActiveGroup(group)}
+                >
+                  {group}
+                </button>
+              ))}
+            </div>
+
+            <div className="catalog-feature" data-reveal>
+              <span>DESTAQUE DO CATÁLOGO</span>
+              <strong>Religioso · Origem Africana</strong>
+              <p>
+                Área com ênfase especial para referências de origem africana, respeitando vestes, postura,
+                cores e símbolos enviados pelo cliente.
+              </p>
+              <button onClick={() => setActiveGroup('Religioso')}>Ver referências religiosas</button>
+            </div>
+
+            <div className="catalog-grid">
+              {filtered.map(item => (
+                <button
+                  key={item.id}
+                  className={`catalog-card${selectedItem?.id === item.id ? ' is-selected' : ''}`}
+                  data-reveal
+                  onClick={() => selectItem(item)}
+                >
+                  <div className="catalog-image-wrap">
+                    <img src={item.imageSrc} alt={item.imageAlt} className="catalog-image" loading="lazy" />
+                    <div className="catalog-image-overlay">
+                      <span className="trend-pill">{item.trendLabel}</span>
+                      <span className="catalog-image-cta">Usar esta referência</span>
+                    </div>
+                  </div>
+                  <div className="catalog-card-copy">
+                    <div className="catalog-meta">
+                      <small>{item.subgroup}</small>
+                      {item.badge && <span>{item.badge}</span>}
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                    <strong>Plotar no componente 3D →</strong>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <Customizer selectedItem={selectedItem} onSelectedItemChange={setSelectedItem} />
+
+        <section className="process-section section" id="como-funciona">
+          <div className="container">
+            <div className="section-heading section-heading--center" data-reveal>
+              <span className="eyebrow">DO CONCEITO À IMPRESSÃO</span>
+              <h2>IA onde ajuda. <em>Controle técnico onde importa.</em></h2>
+              <p>Usamos o mínimo de IA possível: a interpretação acontece só quando há descrição livre ou imagem enviada.</p>
+            </div>
+            <div className="process-grid">
+              {[
+                ['01', 'Escolha a referência', 'Clique em uma amostra real do catálogo ou envie sua própria imagem.'],
+                ['02', 'Monte a prévia', 'O sistema interpreta apenas o necessário e constrói a visualização 3D no navegador.'],
+                ['03', 'Gire livremente', 'Observe de vários ângulos, aproxime e ajuste a direção visual da peça.'],
+                ['04', 'Validação técnica', 'A produção final considera escala, malha, suportes, acabamento e limites reais da impressão.'],
+                ['05', 'Pedido e fabricação', 'Com a direção aprovada, a peça segue para orçamento e produção.'],
+              ].map(([n, t, p]) => (
+                <article key={n} data-reveal>
+                  <span>{n}</span>
+                  <h3>{t}</h3>
+                  <p>{p}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="ai-section section">
+          <div className="container ai-layout" data-reveal>
+            <div>
+              <span className="eyebrow">ARQUITETURA DE IA ENXUTA</span>
+              <h2>O site continua funcional mesmo quando a cota gratuita não responde.</h2>
+            </div>
+            <div className="ai-points">
+              <p><b>Sem referência livre:</b> catálogo e parâmetros já geram a prévia sem depender de IA.</p>
+              <p><b>Com imagem ou descrição:</b> Gemini interpreta somente características visuais e estruturais.</p>
+              <p><b>429, 503 ou timeout:</b> há fallback determinístico para não travar a experiência do usuário.</p>
+              <p><b>Preview ≠ arquivo final:</b> a peça para fabricação ainda passa por preparação técnica antes da impressão.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="faq-section section">
+          <div className="container faq-layout" data-reveal>
+            <div className="section-heading">
+              <span className="eyebrow">DÚVIDAS IMPORTANTES</span>
+              <h2>Antes de transformar a prévia em peça.</h2>
+            </div>
+            <div className="faq-list">
+              <details>
+                <summary>O modelo mostrado no site já é o arquivo que vai para a impressora?</summary>
+                <p>Não. Ele é uma prévia conceitual interativa. O arquivo final precisa de validação técnica, escala, espessuras, suportes e acabamento antes da fabricação.</p>
+              </details>
+              <details>
+                <summary>Posso enviar apenas uma foto?</summary>
+                <p>Sim. A foto pode orientar a composição da peça. Quanto mais detalhes e ângulos você fornecer depois, melhor será o trabalho final.</p>
+              </details>
+              <details>
+                <summary>Posso começar por uma imagem do catálogo e depois personalizar?</summary>
+                <p>Sim. Esse é justamente o fluxo principal do site: escolher uma amostra real, plotar no 3D e refinar a direção da peça.</p>
+              </details>
+              <details>
+                <summary>Representações religiosas seguem um modelo fixo?</summary>
+                <p>Não. A personalização deve seguir a referência e os detalhes enviados pelo cliente, especialmente em tradições com diversidade de representações.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section className="final-cta">
+          <div className="container">
+            <span className="eyebrow eyebrow--light">SUA REFERÊNCIA PODE VIRAR UMA PEÇA</span>
+            <h2>Comece pela imagem. Explore em 3D. Decida a produção depois.</h2>
+            <button className="button button--light" onClick={() => scrollTo('criar')}>Criar minha prévia 3D</button>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div className="container footer-inner">
+          <div className="brand brand--footer">
+            <span className="brand-mark">3D</span>
+            <span>
+              <b>FORMA 3D</b>
+              <small>PERSONALIZAÇÃO SOB MEDIDA</small>
+            </span>
+          </div>
+          <p>Prévia conceitual interativa • fabricação sob validação técnica</p>
+          <a className="footer-link" href="/creditos-imagens.html" target="_blank" rel="noreferrer">Créditos das imagens</a>
+          <span>© {new Date().getFullYear()}</span>
+        </div>
+      </footer>
+    </div>
+  )
+}

@@ -1,27 +1,107 @@
-<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#191b1a" />
-    <meta name="description" content="Forma 3D: personalize estatuetas e miniaturas a partir de imagem, descrição ou referências reais de catálogo." />
-    <title>Forma 3D — Personalização 3D sob medida</title>
-  </head>
-  <body>
-    <div id="root"></div>
+# Forma 3D — MVP 1.2.2
 
-    <!-- Netlify Forms: formulário estático para detecção no deploy -->
-    <form name="pedido-personalizado" data-netlify="true" hidden>
-      <input type="hidden" name="form-name" value="pedido-personalizado" />
-      <input name="nome" />
-      <input name="email" />
-      <input name="whatsapp" />
-      <input name="categoria" />
-      <input name="tamanho" />
-      <textarea name="descricao"></textarea>
-      <textarea name="conceito"></textarea>
-    </form>
+Site React + Vite + TypeScript para catálogo e personalização de estatuetas, com viewer 3D livre, referências visuais reais e uso mínimo de IA.
 
-    <script type="module" src="/main.tsx"></script>
-  </body>
-</html>
+## O que já funciona
+
+- Identidade oficial **Forma 3D**.
+- Tema mais profissional, responsivo e mobile-first, com hover, profundidade, movimento sutil e reveal no scroll.
+- Catálogo neutro por nichos, com ênfase em `Religioso > Origem Africana`.
+- Imagens reais de referência obtidas em acervos com licenças abertas; créditos em `/creditos-imagens.html`.
+- Clique em qualquer amostra aplica imediatamente o conceito daquela referência ao viewer 3D sem consumir IA e leva o usuário à área de personalização.
+- Upload por clique ou arrastar/soltar de JPG/PNG/WEBP.
+- Campo de descrição, estilo e tamanho.
+- Viewer real em Three.js + `OrbitControls`, com giro livre por mouse/toque, zoom e acesso praticamente completo a ângulos superiores e inferiores.
+- Prévia procedural construída deterministicamente no navegador para humano, animal, veículo, arquitetura e simbólico.
+- Três simulações 3D de ambiente (prateleira, estante e mesa), reutilizando o mesmo conceito sem novas consultas à IA.
+- Ajuste de cores ao vivo.
+- Formulário de orçamento via Netlify Forms (`pedido-personalizado`).
+- Integração Gemini opcional por Netlify Function do próprio site, **sem API Central externa**.
+- Fallback local: sem chave, quota, internet ou disponibilidade do Gemini, o fluxo continua funcionando.
+
+## Limite proposital do MVP
+
+O viewer é uma **prévia conceitual 3D interativa**, não um gerador automático de STL final. Gemini é usado apenas para interpretar referências livres em parâmetros estruturais. A malha final para impressão ainda deve passar por modelagem/geração dedicada e validação técnica antes do slicer.
+
+## Arquitetura Gemini: mesma lógica operacional do ERP, sem copiar segredos para o frontend
+
+A implementação foi revisada tendo como referência o cliente Gemini do ERP 44.9 e o fluxo da API Central 2.7.6 enviados junto com esta versão.
+
+O contrato preferencial de configuração é o mesmo do ERP:
+
+```env
+GEMINI_API_KEYS=chave1,chave2,chave3
+GEMINI_MODELOS=gemini-2.5-flash,gemini-2.5-flash-lite
+MAX_CHAVES_POR_MODELO_ALTA_DEMANDA=1
+MAX_CHAVES_POR_MODELO_REDE=2
+MAX_CHAVES_POR_MODELO_SERVIDOR=1
+CIRCUIT_BREAKER_SERVIDOR_SEGUNDOS=10
+```
+
+**As chaves reais do ERP não são gravadas no ZIP nem no React.** Elas devem ser copiadas para as variáveis de ambiente da Netlify. Isso permite reutilizar as mesmas chaves privadas sem expô-las no navegador ou no GitHub.
+
+O fluxo é:
+
+`React -> /api/gemini-concept -> Netlify Function do mesmo site -> Gemini`
+
+Não existe uma API Central separada para o Forma 3D.
+
+## Tratamento de erro Gemini
+
+`netlify/functions/gemini-concept.mjs` implementa os mesmos princípios de proteção usados no ERP:
+
+- lista de modelos configurável via `GEMINI_MODELOS`;
+- várias chaves configuráveis em `GEMINI_API_KEYS`;
+- compatibilidade com `GEMINI_API_KEY_1...10`;
+- bloqueio por combinação **chave + modelo** quando a quota diária/modelo é o problema;
+- descarte de chave em 401/403;
+- descarte de modelo em 404;
+- outra chave em limite por minuto/429 temporário;
+- número reduzido de tentativas por modelo em 503/504 de alta demanda;
+- número reduzido de chaves em falha de rede;
+- circuit breaker em 500/502;
+- timeout;
+- `temperature: 0.0` e resposta solicitada como JSON;
+- recuperação tolerante de JSON com code fence, BOM, vírgula final e objeto balanceado;
+- fallback determinístico retornado com HTTP 200 quando a IA não está disponível, sem quebrar a experiência principal.
+
+A função nunca envia a chave para o cliente e os logs usam apenas o índice da chave, não o segredo.
+
+## Imagens do catálogo
+
+A pesquisa de mercado foi usada para orientar a linguagem visual das amostras — close de peça, objeto isolado, presente personalizado, busto, veículo sob referência e maquete — mas o projeto **não copia fotos comerciais de vendedores**. Para evitar dependência externa e problemas de licença, o catálogo final usa imagens reais de acervos abertos, hospedadas localmente no próprio site e acompanhadas por uma página de créditos.
+
+## Desenvolvimento
+
+```bash
+npm install
+npm run dev
+```
+
+## Validação
+
+```bash
+npm run typecheck
+npm run build
+npm run verify
+```
+
+## Deploy Netlify
+
+`netlify.toml` já possui:
+
+- build `npm run build`;
+- publish `dist`;
+- pasta `netlify/functions`;
+- proxy `/api/gemini-concept`;
+- fallback SPA.
+
+Antes do deploy, configure as variáveis descritas em `CONFIGURAR_GEMINI_NETLIFY.md`.
+
+## Estrutura
+
+Os arquivos principais do frontend ficam na raiz para reduzir problemas de importação no StackBlitz/GitHub. Pastas adicionais existem apenas para recursos que precisam delas (`public/catalog` e `netlify/functions`).
+
+
+### Inicialização automática no StackBlitz
+A versão 1.2.2 inclui `.stackblitzrc` explícito e scripts `dev`/`start` para reforçar a inicialização automática após a instalação das dependências.
