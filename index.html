@@ -1,27 +1,125 @@
-<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#191b1a" />
-    <meta name="description" content="Crie uma estatueta 3D personalizada a partir de uma imagem, descrição ou inspiração de catálogo." />
-    <title>Forma Única 3D — Estatuetas personalizadas</title>
-  </head>
-  <body>
-    <div id="root"></div>
+import type { CatalogItem, ConceptSpec } from './types'
 
-    <!-- Netlify Forms: formulário estático para detecção no deploy -->
-    <form name="pedido-personalizado" data-netlify="true" hidden>
-      <input type="hidden" name="form-name" value="pedido-personalizado" />
-      <input name="nome" />
-      <input name="email" />
-      <input name="whatsapp" />
-      <input name="categoria" />
-      <input name="tamanho" />
-      <textarea name="descricao"></textarea>
-      <textarea name="conceito"></textarea>
-    </form>
+const baseConcept = (partial: Partial<ConceptSpec>): ConceptSpec => ({
+  title: 'Peça personalizada',
+  subtitle: 'Prévia conceitual para personalização',
+  archetype: 'human',
+  primaryColor: '#c49a58',
+  secondaryColor: '#f2eadc',
+  accentColor: '#7e8b6a',
+  baseColor: '#332f2a',
+  baseShape: 'round',
+  heightCm: 18,
+  silhouette: 'balanced',
+  headwear: 'none',
+  accessory: 'none',
+  pose: 'neutral',
+  surface: 'matte',
+  notes: [],
+  source: 'catalog',
+  ...partial,
+})
 
-    <script type="module" src="/main.tsx"></script>
-  </body>
-</html>
+const image = (file: string) => `/catalog/${file}`
+
+export const catalogItems: CatalogItem[] = [
+  {
+    id: 'afro-orixas', group: 'Religioso', subgroup: 'Origem Africana',
+    title: 'Orixás', badge: 'DESTAQUE', trendLabel: 'origem africana',
+    imageSrc: image('religioso-oxum.jpg'),
+    imageAlt: 'Escultura de Oxum em madeira no Museu Afro-Brasileiro de Salvador.',
+    description: 'Ponto de partida para uma peça criada conforme a referência, vestes, cores e símbolos informados pelo cliente.',
+    concept: baseConcept({ title: 'Orixá — referência personalizada', primaryColor: '#d8ad55', secondaryColor: '#fff5dc', accentColor: '#7c9b8b', surface: 'multicolor', headwear: 'crown', accessory: 'staff', pose: 'open-arms' }),
+  },
+  {
+    id: 'afro-entidades', group: 'Religioso', subgroup: 'Origem Africana',
+    title: 'Entidades e referências', trendLabel: 'escultura em madeira',
+    imageSrc: image('religioso-eshu-wellcome.jpg'),
+    imageAlt: 'Escultura Yoruba de Eshu em madeira, preservada pela Wellcome Collection.',
+    description: 'Use uma referência específica para orientar vestimentas, postura, base e elementos da peça sem adotar um padrão universal.',
+    concept: baseConcept({ title: 'Entidade — referência personalizada', primaryColor: '#8d3f46', secondaryColor: '#171717', accentColor: '#d7b78b', surface: 'multicolor', headwear: 'hat', accessory: 'staff' }),
+  },
+  {
+    id: 'afro-ancestralidade', group: 'Religioso', subgroup: 'Origem Africana',
+    title: 'Ancestralidade', trendLabel: 'coleção ritual',
+    imageSrc: image('religioso-orishas-abeokuta.jpg'),
+    imageAlt: 'Conjunto de esculturas de Orishas em madeira em Abeokuta, Nigéria.',
+    description: 'Estatueta personalizada a partir de imagem, descrição ou referência simbólica fornecida pelo cliente.',
+    concept: baseConcept({ title: 'Ancestralidade — peça sob medida', primaryColor: '#77614c', secondaryColor: '#e7dfd2', accentColor: '#a27b50', surface: 'stone', headwear: 'hood', accessory: 'book' }),
+  },
+  {
+    id: 'afro-caboclos', group: 'Religioso', subgroup: 'Origem Africana',
+    title: 'Referências de mata e natureza', trendLabel: 'arte no ambiente',
+    imageSrc: image('religioso-orisha-bosque.jpg'),
+    imageAlt: 'Escultura de Orisha integrada ao bosque sagrado de Osun-Osogbo, Nigéria.',
+    description: 'Referência visual para peças em que natureza, base, postura e elementos simbólicos fazem parte da composição.',
+    concept: baseConcept({ title: 'Referência de mata personalizada', primaryColor: '#5f774f', secondaryColor: '#d9c7a5', accentColor: '#a55739', surface: 'multicolor', accessory: 'staff' }),
+  },
+  {
+    id: 'religioso-catolico', group: 'Religioso', subgroup: 'Católico',
+    title: 'Santos e devoções', trendLabel: 'devocional',
+    imageSrc: image('religioso-maria.jpg'),
+    imageAlt: 'Escultura devocional de Maria em composição clara.',
+    description: 'Peças devocionais personalizadas a partir de imagens de referência fornecidas pelo cliente.',
+    concept: baseConcept({ title: 'Peça devocional personalizada', primaryColor: '#dfd5c1', secondaryColor: '#6680a3', accentColor: '#c8a45e', surface: 'stone', headwear: 'veil', accessory: 'book' }),
+  },
+  {
+    id: 'religioso-outros', group: 'Religioso', subgroup: 'Outras origens',
+    title: 'Outras referências religiosas', trendLabel: 'outras tradições',
+    imageSrc: image('religioso-buddha.jpg'),
+    imageAlt: 'Escultura de Buddha usada como exemplo de outras tradições religiosas.',
+    description: 'Envie a referência específica para criarmos uma prévia respeitando os detalhes fornecidos.',
+    concept: baseConcept({ title: 'Referência religiosa personalizada', primaryColor: '#d5c9b4', secondaryColor: '#f5f0e6', accentColor: '#8878a2', surface: 'matte' }),
+  },
+  {
+    id: 'pet', group: 'Pets', subgroup: 'Pets', title: 'Seu pet em miniatura', trendLabel: 'pet / memória',
+    imageSrc: image('pet-cachorro.jpg'),
+    imageAlt: 'Pequena figura de cachorro em terracota usada como referência de miniatura animal.',
+    description: 'Use uma foto do seu cão, gato ou outro pet como referência para a peça.',
+    concept: baseConcept({ title: 'Pet personalizado', archetype: 'animal', primaryColor: '#aa7753', secondaryColor: '#e8c49e', accentColor: '#455d50', surface: 'matte' }),
+  },
+  {
+    id: 'casal', group: 'Pessoas', subgroup: 'Casais e família', title: 'Casal ou família', trendLabel: 'casal / presente',
+    imageSrc: image('pessoas-casal.jpg'),
+    imageAlt: 'Par de figuras de porcelana representando um casal.',
+    description: 'Uma lembrança feita a partir de uma foto e dos detalhes que você quiser preservar.',
+    concept: baseConcept({ title: 'Casal personalizado', primaryColor: '#d7b2a4', secondaryColor: '#efe8df', accentColor: '#a86674', surface: 'multicolor', pose: 'open-arms' }),
+  },
+  {
+    id: 'profissao', group: 'Pessoas', subgroup: 'Profissões', title: 'Profissão em miniatura', trendLabel: 'busto profissional',
+    imageSrc: image('pessoas-profissao.jpg'),
+    imageAlt: 'Escultura de busto do médico Moshe Beilinson usada como referência de homenagem profissional.',
+    description: 'Uniforme, ferramentas, postura e elementos do trabalho podem ser adaptados à profissão escolhida.',
+    concept: baseConcept({ title: 'Profissão personalizada', primaryColor: '#667e91', secondaryColor: '#e7ecef', accentColor: '#c5a05e', accessory: 'tool', surface: 'multicolor' }),
+  },
+  {
+    id: 'memorial', group: 'Pessoas', subgroup: 'Memorial', title: 'Busto ou peça memorial', trendLabel: 'busto memorial',
+    imageSrc: image('pessoas-memorial.jpg'),
+    imageAlt: 'Busto de mármore de uma mulher usado como referência de escultura memorial.',
+    description: 'Prévia respeitosa baseada nas imagens e detalhes fornecidos pelo cliente.',
+    concept: baseConcept({ title: 'Peça memorial personalizada', primaryColor: '#b7aa95', secondaryColor: '#ddd3c4', accentColor: '#746b61', surface: 'stone' }),
+  },
+  {
+    id: 'veiculo', group: 'Veículos', subgroup: 'Carros e motos', title: 'Seu carro ou sua moto', trendLabel: 'veículo sob referência',
+    imageSrc: image('veiculo-moto.jpg'),
+    imageAlt: 'Motocicleta Honda CL-125S de 1973 usada como referência visual para miniatura de veículo.',
+    description: 'Cor, rodas, acessórios e detalhes específicos do veículo podem orientar a prévia conceitual.',
+    concept: baseConcept({ title: 'Veículo personalizado', archetype: 'vehicle', primaryColor: '#445b73', secondaryColor: '#c8d0d7', accentColor: '#d8a24d', baseShape: 'square', surface: 'multicolor' }),
+  },
+  {
+    id: 'casa', group: 'Arquitetura', subgroup: 'Casas e lugares', title: 'Casa ou lugar especial', trendLabel: 'maquete arquitetônica',
+    imageSrc: image('arquitetura-casa.jpg'),
+    imageAlt: 'Modelo em miniatura da Villa pod Jedlami usado como referência de maquete arquitetônica.',
+    description: 'Uma miniatura arquitetônica inspirada na fachada ou no lugar que você enviar.',
+    concept: baseConcept({ title: 'Casa personalizada', archetype: 'architecture', primaryColor: '#d8c2a0', secondaryColor: '#6f7e6b', accentColor: '#a95e47', baseShape: 'square', surface: 'matte' }),
+  },
+  {
+    id: 'rpg', group: 'Autoral', subgroup: 'RPG e personagens próprios', title: 'Personagem autoral', trendLabel: 'figura autoral',
+    imageSrc: image('autoral-figurine.jpg'),
+    imageAlt: 'Pequena figura humana usada como referência visual de peça autoral.',
+    description: 'Transforme um personagem criado por você em uma peça decorativa original.',
+    concept: baseConcept({ title: 'Personagem autoral', primaryColor: '#656083', secondaryColor: '#c7b7db', accentColor: '#d9a24e', surface: 'multicolor', accessory: 'shield', pose: 'one-arm-raised' }),
+  },
+]
+
+export const groups = ['Todos', 'Religioso', 'Pets', 'Pessoas', 'Veículos', 'Arquitetura', 'Autoral']

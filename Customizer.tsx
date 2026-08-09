@@ -1,223 +1,264 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { catalogItems } from './catalog'
-import { cloneConcept, fallbackConcept, sanitizeConcept } from './concept'
-import { StatueViewer } from './StatueViewer'
-import type { AiConceptResponse, CatalogItem, ConceptSpec } from './types'
+import { useEffect, useMemo, useState } from 'react'
+import { catalogItems, groups } from './catalog'
+import { Customizer } from './Customizer'
+import type { CatalogItem } from './types'
+import './styles.css'
 
-function fileToCompressedDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'))
-    reader.onload = () => {
-      const img = new Image()
-      img.onerror = () => reject(new Error('Formato de imagem inválido.'))
-      img.onload = () => {
-        const max = 1280
-        const scale = Math.min(1, max / Math.max(img.width, img.height))
-        const canvas = document.createElement('canvas')
-        canvas.width = Math.max(1, Math.round(img.width * scale))
-        canvas.height = Math.max(1, Math.round(img.height * scale))
-        const ctx = canvas.getContext('2d')
-        if (!ctx) return reject(new Error('Canvas indisponível.'))
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-        resolve(canvas.toDataURL('image/jpeg', .82))
-      }
-      img.src = String(reader.result)
-    }
-    reader.readAsDataURL(file)
-  })
+function scrollTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-interface Props {
-  selectedItem: CatalogItem | null
-  onSelectedItemChange: (item: CatalogItem | null) => void
-}
+export default function App() {
+  const [activeGroup, setActiveGroup] = useState('Todos')
+  const [selectedItem, setSelectedItem] = useState<CatalogItem | null>(catalogItems[0])
 
-export function Customizer({ selectedItem, onSelectedItemChange }: Props) {
-  const [description, setDescription] = useState('')
-  const [niche, setNiche] = useState(selectedItem?.group ?? 'Outro')
-  const [style, setStyle] = useState('Decorativo premium')
-  const [heightCm, setHeightCm] = useState(18)
-  const [file, setFile] = useState<File | null>(null)
-  const [imagePreview, setImagePreview] = useState<string>('')
-  const [concept, setConcept] = useState<ConceptSpec>(() => fallbackConcept('', 'Outro', selectedItem ?? undefined))
-  const [loading, setLoading] = useState(false)
-  const [status, setStatus] = useState('Escolha uma inspiração ou envie sua referência.')
-  const [showOrder, setShowOrder] = useState(false)
-  const fileRef = useRef<HTMLInputElement>(null)
+  const filtered = useMemo(
+    () => activeGroup === 'Todos' ? catalogItems : catalogItems.filter(item => item.group === activeGroup),
+    [activeGroup],
+  )
 
-  const selectedLabel = useMemo(() => selectedItem ? `${selectedItem.subgroup} · ${selectedItem.title}` : 'Personalização livre', [selectedItem])
+  const heroItem = selectedItem ?? catalogItems[0]
 
   useEffect(() => {
-    if (!selectedItem) return
-    const mappedNiche = selectedItem.group === 'Religioso' ? `Religioso — ${selectedItem.subgroup}` : selectedItem.group
-    setNiche(mappedNiche)
-    const next = cloneConcept(selectedItem)
-    next.heightCm = heightCm
-    setConcept(next)
-    setStatus('Inspiração aplicada sem IA. Você pode personalizar antes de gerar novamente.')
-  }, [selectedItem])
-
-  const chooseFile = async (nextFile: File | null) => {
-    if (!nextFile) return
-    if (!nextFile.type.startsWith('image/')) return setStatus('Envie uma imagem JPG, PNG ou WEBP.')
-    if (nextFile.size > 10 * 1024 * 1024) return setStatus('A imagem deve ter no máximo 10 MB.')
-    setFile(nextFile)
-    try {
-      const data = await fileToCompressedDataUrl(nextFile)
-      setImagePreview(data)
-      setStatus('Referência carregada. A IA só será usada para interpretar os detalhes visuais.')
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Falha ao carregar a imagem.')
-    }
-  }
-
-  const generate = async () => {
-    const localFallback = fallbackConcept(description, niche, selectedItem ?? undefined)
-    localFallback.heightCm = heightCm
-
-    const needsAi = Boolean(imagePreview || description.trim().length >= 12)
-    if (!needsAi) {
-      setConcept({ ...localFallback, source: selectedItem ? 'catalog' : 'fallback' })
-      setStatus('Prévia gerada localmente, sem consumir IA.')
-      return
-    }
-
-    setLoading(true)
-    setStatus('Interpretando apenas os detalhes necessários para montar a prévia 3D…')
-    try {
-      const response = await fetch('/api/gemini-concept', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          description: description.trim(), niche, style, heightCm,
-          selectedCatalog: selectedItem ? { id: selectedItem.id, title: selectedItem.title, subgroup: selectedItem.subgroup } : null,
-          imageDataUrl: imagePreview || null,
-          fallback: localFallback,
-        }),
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-visible')
+        observer.unobserve(entry.target)
       })
-      if (!response.ok) throw new Error(`Serviço indisponível (${response.status})`)
-      const data = await response.json() as AiConceptResponse
-      const safe = sanitizeConcept(data.concept, localFallback)
-      safe.heightCm = heightCm
-      setConcept(safe)
-      setStatus(data.source === 'gemini'
-        ? 'Referência interpretada com Gemini. O modelo 3D abaixo é construído deterministicamente no navegador.'
-        : (data.message || 'Gemini indisponível; prévia local aplicada sem bloquear sua experiência.'))
-    } catch {
-      setConcept({ ...localFallback, source: 'fallback' })
-      setStatus('A consulta gratuita de IA não respondeu. A prévia local foi aplicada automaticamente.')
-    } finally {
-      setLoading(false)
-    }
-  }
+    }, { threshold: 0.12, rootMargin: '0px 0px -28px' })
+    nodes.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [activeGroup])
 
-  const updateColor = (field: 'primaryColor' | 'secondaryColor' | 'accentColor', value: string) => {
-    setConcept(current => ({ ...current, [field]: value }))
+  const selectItem = (item: CatalogItem) => {
+    setSelectedItem(item)
+    window.setTimeout(() => scrollTo('criar'), 60)
   }
 
   return (
-    <section className="customizer-section" id="criar">
-      <div className="container">
-        <div className="section-heading customizer-heading">
-          <span className="eyebrow">SUA PEÇA COMEÇA AQUI</span>
-          <h2>Insira sua imagem ou descreva. <em>Veja como seria em 3D.</em></h2>
-          <p>A IA é usada somente quando há uma referência livre para interpretar. A montagem e a visualização 3D são feitas de forma determinística no próprio site.</p>
+    <div className="site-shell">
+      <header className="header">
+        <div className="container header-inner">
+          <a className="brand" href="#top" aria-label="Forma 3D">
+            <span className="brand-mark">3D</span>
+            <span>
+              <b>FORMA 3D</b>
+              <small>PERSONALIZAÇÃO SOB MEDIDA</small>
+            </span>
+          </a>
+          <nav>
+            <button onClick={() => scrollTo('catalogo')}>Catálogo</button>
+            <button onClick={() => scrollTo('como-funciona')}>Como funciona</button>
+            <button className="header-cta" onClick={() => scrollTo('criar')}>Criar minha peça</button>
+          </nav>
         </div>
+      </header>
 
-        <div className="customizer-grid">
-          <div className="customizer-form">
-            <div className="selected-reference">
-              <span>Inspiração atual</span>
-              <strong>{selectedLabel}</strong>
-              {selectedItem && <button type="button" onClick={() => { onSelectedItemChange(null); setNiche('Outro') }}>Remover seleção</button>}
+      <main>
+        <section className="hero" id="top">
+          <div className="hero-orb hero-orb--one" />
+          <div className="hero-orb hero-orb--two" />
+          <div className="container hero-grid">
+            <div className="hero-copy">
+              <span className="eyebrow eyebrow--light">CATÁLOGO REAL + PRÉVIA 3D INTERATIVA</span>
+              <h1>
+                Personalize uma peça com a sua referência.<br />
+                <em>Veja a ideia ganhar forma antes de pedir a produção.</em>
+              </h1>
+              <p>
+                Na Forma 3D, você pode começar por uma imagem do catálogo, enviar sua própria referência
+                ou descrever a peça. O sistema monta uma prévia 3D navegável para ajudar na decisão antes do orçamento.
+              </p>
+              <div className="hero-actions">
+                <button className="button button--light" onClick={() => scrollTo('criar')}>Criar minha peça agora</button>
+                <button className="button button--ghost" onClick={() => scrollTo('catalogo')}>Ver nichos e inspirações</button>
+              </div>
+              <div className="hero-trust">
+                <span>visualização 3D livre</span>
+                <span>referências reais de catálogo</span>
+                <span>produção sob aprovação</span>
+              </div>
             </div>
 
-            <div
-              className={`dropzone${imagePreview ? ' has-image' : ''}`}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => { e.preventDefault(); void chooseFile(e.dataTransfer.files?.[0] ?? null) }}
-              onClick={() => fileRef.current?.click()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileRef.current?.click() }}
-            >
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => void chooseFile(e.target.files?.[0] ?? null)} />
-              {imagePreview ? <img src={imagePreview} alt="Referência enviada" /> : <div><b>Arraste uma imagem aqui</b><span>ou clique para escolher JPG, PNG ou WEBP</span></div>}
+            <div className="hero-media">
+              <article className="hero-preview-card float-card">
+                <div className="hero-preview-badge">Amostra do catálogo</div>
+                <img src={heroItem.imageSrc} alt={heroItem.imageAlt} className="hero-preview-image" />
+                <div className="hero-preview-copy">
+                  <span>{heroItem.subgroup}</span>
+                  <strong>{heroItem.title}</strong>
+                  <p>{heroItem.description}</p>
+                </div>
+              </article>
+              <article className="hero-info-card hero-info-card--top float-card">
+                <span>Experiência profissional</span>
+                <strong>Hover, movimento e seleção visual por nicho</strong>
+              </article>
+              <article className="hero-info-card hero-info-card--bottom float-card">
+                <span>Fluxo objetivo</span>
+                <strong>Escolha uma imagem → gere a prévia → ajuste → peça orçamento</strong>
+              </article>
             </div>
-
-            <label className="field">
-              <span>Descreva sua ideia ou os detalhes que quer preservar</span>
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder="Ex.: vestes claras, base escura, postura serena, detalhes dourados, 18 cm…" />
-            </label>
-
-            <div className="field-grid">
-              <label className="field"><span>Nicho</span><select value={niche} onChange={(e) => setNiche(e.target.value)}>{['Religioso — Origem Africana','Religioso — outras origens','Pets','Pessoas','Veículos','Arquitetura','Personagem autoral','Outro'].map(x => <option key={x}>{x}</option>)}</select></label>
-              <label className="field"><span>Estilo</span><select value={style} onChange={(e) => setStyle(e.target.value)}>{['Decorativo premium','Realista estilizado','Minimalista','Pedra / escultura','Multicolorido'].map(x => <option key={x}>{x}</option>)}</select></label>
-              <label className="field"><span>Altura desejada</span><select value={heightCm} onChange={(e) => setHeightCm(Number(e.target.value))}><option value={12}>12 cm</option><option value={18}>18 cm</option><option value={25}>25 cm</option></select></label>
-            </div>
-
-            <button className="button button--primary generate-button" type="button" onClick={() => void generate()} disabled={loading}>
-              {loading ? 'Criando prévia…' : 'Criar minha prévia 3D'}
-            </button>
-            <p className="status-line" aria-live="polite">{status}</p>
           </div>
+        </section>
 
-          <div className="viewer-column">
-            <div className="viewer-title-row"><div><span>PRÉVIA INTERATIVA</span><h3>{concept.title}</h3></div><span className={`source-badge source-badge--${concept.source}`}>{concept.source === 'gemini' ? 'IA usada na interpretação' : concept.source === 'catalog' ? 'Sem IA · catálogo' : 'Sem IA · fallback'}</span></div>
-            <StatueViewer concept={concept} />
-            <div className="color-controls">
-              <label>Principal <input type="color" value={concept.primaryColor} onChange={e => updateColor('primaryColor', e.target.value)} /></label>
-              <label>Secundária <input type="color" value={concept.secondaryColor} onChange={e => updateColor('secondaryColor', e.target.value)} /></label>
-              <label>Detalhes <input type="color" value={concept.accentColor} onChange={e => updateColor('accentColor', e.target.value)} /></label>
+        <section className="catalog-section section" id="catalogo">
+          <div className="container">
+            <div className="section-heading" data-reveal>
+              <span className="eyebrow">CATÁLOGO DE INSPIRAÇÕES</span>
+              <h2>Escolha por nicho. <em>Clique na imagem e leve a referência para o 3D.</em></h2>
+              <p>
+                Selecionamos amostras com linguagem visual que funciona bem para esse mercado: produto em ambiente,
+                close clean, acabamento premium e visual de presente personalizado.
+              </p>
+            </div>
+
+            <div className="group-tabs">
+              {groups.map(group => (
+                <button
+                  key={group}
+                  className={activeGroup === group ? 'is-active' : ''}
+                  onClick={() => setActiveGroup(group)}
+                >
+                  {group}
+                </button>
+              ))}
+            </div>
+
+            <div className="catalog-feature" data-reveal>
+              <span>DESTAQUE DO CATÁLOGO</span>
+              <strong>Religioso · Origem Africana</strong>
+              <p>
+                Área com ênfase especial para referências de origem africana, respeitando vestes, postura,
+                cores e símbolos enviados pelo cliente.
+              </p>
+              <button onClick={() => setActiveGroup('Religioso')}>Ver referências religiosas</button>
+            </div>
+
+            <div className="catalog-grid">
+              {filtered.map(item => (
+                <button
+                  key={item.id}
+                  className={`catalog-card${selectedItem?.id === item.id ? ' is-selected' : ''}`}
+                  data-reveal
+                  onClick={() => selectItem(item)}
+                >
+                  <div className="catalog-image-wrap">
+                    <img src={item.imageSrc} alt={item.imageAlt} className="catalog-image" loading="lazy" />
+                    <div className="catalog-image-overlay">
+                      <span className="trend-pill">{item.trendLabel}</span>
+                      <span className="catalog-image-cta">Usar esta referência</span>
+                    </div>
+                  </div>
+                  <div className="catalog-card-copy">
+                    <div className="catalog-meta">
+                      <small>{item.subgroup}</small>
+                      {item.badge && <span>{item.badge}</span>}
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                    <strong>Plotar no componente 3D →</strong>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="environment-section">
-          <div className="section-heading section-heading--compact"><span className="eyebrow">NO AMBIENTE</span><h2>Veja a escala e a presença da peça antes de produzir.</h2><p>São simulações 3D do mesmo conceito — não imagens geradas novamente por IA.</p></div>
-          <div className="environment-grid">
-            <article><StatueViewer concept={concept} compact sceneVariant="shelf" interactive={false} /><h3>Prateleira</h3><p>Referência de presença em uma superfície neutra.</p></article>
-            <article><StatueViewer concept={concept} compact sceneVariant="bookcase" interactive={false} /><h3>Estante</h3><p>Comparação visual com livros e objetos decorativos.</p></article>
-            <article><StatueViewer concept={concept} compact sceneVariant="desk" interactive={false} /><h3>Mesa / aparador</h3><p>Uma simulação mais próxima do uso cotidiano.</p></article>
+        <Customizer selectedItem={selectedItem} onSelectedItemChange={setSelectedItem} />
+
+        <section className="process-section section" id="como-funciona">
+          <div className="container">
+            <div className="section-heading section-heading--center" data-reveal>
+              <span className="eyebrow">DO CONCEITO À IMPRESSÃO</span>
+              <h2>IA onde ajuda. <em>Controle técnico onde importa.</em></h2>
+              <p>Usamos o mínimo de IA possível: a interpretação acontece só quando há descrição livre ou imagem enviada.</p>
+            </div>
+            <div className="process-grid">
+              {[
+                ['01', 'Escolha a referência', 'Clique em uma amostra real do catálogo ou envie sua própria imagem.'],
+                ['02', 'Monte a prévia', 'O sistema interpreta apenas o necessário e constrói a visualização 3D no navegador.'],
+                ['03', 'Gire livremente', 'Observe de vários ângulos, aproxime e ajuste a direção visual da peça.'],
+                ['04', 'Validação técnica', 'A produção final considera escala, malha, suportes, acabamento e limites reais da impressão.'],
+                ['05', 'Pedido e fabricação', 'Com a direção aprovada, a peça segue para orçamento e produção.'],
+              ].map(([n, t, p]) => (
+                <article key={n} data-reveal>
+                  <span>{n}</span>
+                  <h3>{t}</h3>
+                  <p>{p}</p>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div className="order-bridge">
-          <div><span className="eyebrow">GOSTOU DA DIREÇÃO?</span><h2>Leve essa referência para um orçamento real.</h2><p>A prévia é conceitual. Antes de imprimir, o modelo final passa por ajuste técnico e validação para fabricação.</p></div>
-          <button className="button button--dark" type="button" onClick={() => setShowOrder(v => !v)}>{showOrder ? 'Fechar formulário' : 'Quero orçamento desta peça'}</button>
-        </div>
+        <section className="ai-section section">
+          <div className="container ai-layout" data-reveal>
+            <div>
+              <span className="eyebrow">ARQUITETURA DE IA ENXUTA</span>
+              <h2>O site continua funcional mesmo quando a cota gratuita não responde.</h2>
+            </div>
+            <div className="ai-points">
+              <p><b>Sem referência livre:</b> catálogo e parâmetros já geram a prévia sem depender de IA.</p>
+              <p><b>Com imagem ou descrição:</b> Gemini interpreta somente características visuais e estruturais.</p>
+              <p><b>429, 503 ou timeout:</b> há fallback determinístico para não travar a experiência do usuário.</p>
+              <p><b>Preview ≠ arquivo final:</b> a peça para fabricação ainda passa por preparação técnica antes da impressão.</p>
+            </div>
+          </div>
+        </section>
 
-        {showOrder && <OrderForm concept={concept} description={description} niche={niche} heightCm={heightCm} />}
-      </div>
-    </section>
+        <section className="faq-section section">
+          <div className="container faq-layout" data-reveal>
+            <div className="section-heading">
+              <span className="eyebrow">DÚVIDAS IMPORTANTES</span>
+              <h2>Antes de transformar a prévia em peça.</h2>
+            </div>
+            <div className="faq-list">
+              <details>
+                <summary>O modelo mostrado no site já é o arquivo que vai para a impressora?</summary>
+                <p>Não. Ele é uma prévia conceitual interativa. O arquivo final precisa de validação técnica, escala, espessuras, suportes e acabamento antes da fabricação.</p>
+              </details>
+              <details>
+                <summary>Posso enviar apenas uma foto?</summary>
+                <p>Sim. A foto pode orientar a composição da peça. Quanto mais detalhes e ângulos você fornecer depois, melhor será o trabalho final.</p>
+              </details>
+              <details>
+                <summary>Posso começar por uma imagem do catálogo e depois personalizar?</summary>
+                <p>Sim. Esse é justamente o fluxo principal do site: escolher uma amostra real, plotar no 3D e refinar a direção da peça.</p>
+              </details>
+              <details>
+                <summary>Representações religiosas seguem um modelo fixo?</summary>
+                <p>Não. A personalização deve seguir a referência e os detalhes enviados pelo cliente, especialmente em tradições com diversidade de representações.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section className="final-cta">
+          <div className="container">
+            <span className="eyebrow eyebrow--light">SUA REFERÊNCIA PODE VIRAR UMA PEÇA</span>
+            <h2>Comece pela imagem. Explore em 3D. Decida a produção depois.</h2>
+            <button className="button button--light" onClick={() => scrollTo('criar')}>Criar minha prévia 3D</button>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div className="container footer-inner">
+          <div className="brand brand--footer">
+            <span className="brand-mark">3D</span>
+            <span>
+              <b>FORMA 3D</b>
+              <small>PERSONALIZAÇÃO SOB MEDIDA</small>
+            </span>
+          </div>
+          <p>Prévia conceitual interativa • fabricação sob validação técnica</p>
+          <a className="footer-link" href="/creditos-imagens.html" target="_blank" rel="noreferrer">Créditos das imagens</a>
+          <span>© {new Date().getFullYear()}</span>
+        </div>
+      </footer>
+    </div>
   )
-}
-
-function OrderForm({ concept, description, niche, heightCm }: { concept: ConceptSpec; description: string; niche: string; heightCm: number }) {
-  const [sent, setSent] = useState(false)
-  const [error, setError] = useState('')
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); setError('')
-    const form = e.currentTarget
-    const data = new FormData(form)
-    data.set('form-name', 'pedido-personalizado')
-    data.set('categoria', niche)
-    data.set('tamanho', `${heightCm} cm`)
-    data.set('descricao', description)
-    data.set('conceito', JSON.stringify(concept))
-    try {
-      await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data as unknown as Record<string, string>).toString() })
-      setSent(true)
-    } catch { setError('Não foi possível enviar agora. Tente novamente em instantes.') }
-  }
-  if (sent) return <div className="order-success"><strong>Pedido recebido.</strong><p>A referência da sua prévia foi registrada para orçamento.</p></div>
-  return <form className="order-form" name="pedido-personalizado" data-netlify="true" onSubmit={submit}>
-    <input type="hidden" name="form-name" value="pedido-personalizado" />
-    <label className="field"><span>Nome</span><input name="nome" required /></label>
-    <label className="field"><span>E-mail</span><input name="email" type="email" required /></label>
-    <label className="field"><span>WhatsApp</span><input name="whatsapp" inputMode="tel" required /></label>
-    <button className="button button--primary" type="submit">Enviar para orçamento</button>
-    {error && <p className="form-error">{error}</p>}
-  </form>
 }

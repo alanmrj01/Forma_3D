@@ -1,9 +1,20 @@
-@echo off
-setlocal
-cd /d "%~dp0"
-echo Validando estrutura do projeto...
-node verify-project.mjs
-if errorlevel 1 pause & exit /b 1
-echo.
-echo Validacao estrutural concluida.
-pause
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx"
+  },
+  "include": ["*.ts", "*.tsx"]
+}
