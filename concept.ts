@@ -1,139 +1,83 @@
 import type { CatalogItem, ConceptSpec } from './types'
-const assets = {
-  iemanja: new URL('./iemanja-preview.svg', import.meta.url).href,
-  xango3d: new URL('./religioso-xango-3d.svg', import.meta.url).href,
-  eshu: new URL('./religioso-eshu-wellcome.svg', import.meta.url).href,
-  orishas: new URL('./religioso-orishas-abeokuta.svg', import.meta.url).href,
-  bosque: new URL('./religioso-orisha-bosque.svg', import.meta.url).href,
-  maria: new URL('./religioso-maria.svg', import.meta.url).href,
-  buddha: new URL('./religioso-buddha.svg', import.meta.url).href,
-  pet: new URL('./pet-cachorro.svg', import.meta.url).href,
-  casal: new URL('./pessoas-casal.svg', import.meta.url).href,
-  profissao: new URL('./pessoas-profissao.svg', import.meta.url).href,
-  memorial: new URL('./pessoas-memorial.svg', import.meta.url).href,
-  moto: new URL('./veiculo-moto.svg', import.meta.url).href,
-  casa: new URL('./arquitetura-casa.svg', import.meta.url).href,
-  autoral: new URL('./autoral-figurine.svg', import.meta.url).href,
-} as const
 
-const baseConcept = (partial: Partial<ConceptSpec>): ConceptSpec => ({
-  title: 'Peça personalizada',
-  subtitle: 'Prévia conceitual para personalização',
-  archetype: 'human',
-  primaryColor: '#3f6582',
-  secondaryColor: '#e7e1d1',
-  accentColor: '#c39945',
-  baseColor: '#2e2a24',
-  baseShape: 'round',
-  heightCm: 18,
-  silhouette: 'balanced',
-  headwear: 'none',
-  accessory: 'none',
-  pose: 'neutral',
-  surface: 'matte',
-  notes: [],
-  source: 'catalog',
-  ...partial,
-})
+const colorMap: Record<string, string> = {
+  azul: '#5f7ea2', verde: '#6f8d61', vermelho: '#9d4d50', dourado: '#c89a4d', ouro: '#c89a4d',
+  branco: '#eee8dc', preto: '#272727', rosa: '#bd7d8d', roxo: '#746489', marrom: '#84624a', cinza: '#8c8c86',
+}
 
-export const catalogItems: CatalogItem[] = [
-  {
-    id: 'iemanja', group: 'Religioso', subgroup: 'Origem Africana',
-    title: 'Iemanjá', badge: 'DESTAQUE', trendLabel: 'pronta para visualizar em 3D',
-    imageSrc: assets.iemanja,
-    imageAlt: 'Imagem de referência de Iemanjá em vestes azuis, coroa ornamentada e espelho, usada como base para a prévia 3D.',
-    description: 'Referência principal do momento: vestes azuis, base clara, coroa ornamentada e presença serena para orientar a direção visual da peça.',
-    concept: baseConcept({ title: 'Iemanjá — referência personalizada', primaryColor: '#89aed7', secondaryColor: '#edf4fb', accentColor: '#d2b46d', baseColor: '#d7dce2', surface: 'multicolor', headwear: 'crown', accessory: 'shield', pose: 'open-arms', notes: ['Vestes claras e azuis, coroa detalhada, acabamento leve e presença serena.'] }),
-  },
-  {
-    id: 'afro-entidades', group: 'Religioso', subgroup: 'Origem Africana',
-    title: 'Entidades e referências', trendLabel: 'escultura artesanal',
-    imageSrc: assets.eshu,
-    imageAlt: 'Escultura Yoruba de Eshu em madeira, referência artística de composição religiosa.',
-    description: 'Use uma referência específica para orientar vestimentas, postura, base e elementos da peça sem adotar um padrão universal.',
-    concept: baseConcept({ title: 'Entidade — referência personalizada', primaryColor: '#5e3942', secondaryColor: '#d8c9b2', accentColor: '#c7963f', surface: 'multicolor', headwear: 'hat', accessory: 'staff' }),
-  },
-  {
-    id: 'afro-ancestralidade', group: 'Religioso', subgroup: 'Origem Africana',
-    title: 'Ancestralidade', trendLabel: 'coleção ritual',
-    imageSrc: assets.orishas,
-    imageAlt: 'Conjunto de esculturas de Orishas em madeira em Abeokuta, Nigéria.',
-    description: 'Estatueta personalizada a partir de imagem, descrição ou referência simbólica fornecida pelo cliente.',
-    concept: baseConcept({ title: 'Ancestralidade — peça sob medida', primaryColor: '#70503b', secondaryColor: '#e4dac7', accentColor: '#b67f34', surface: 'stone', headwear: 'hood', accessory: 'book' }),
-  },
-  {
-    id: 'afro-caboclos', group: 'Religioso', subgroup: 'Origem Africana',
-    title: 'Referências de mata e natureza', trendLabel: 'presença no ambiente',
-    imageSrc: assets.bosque,
-    imageAlt: 'Escultura de Orisha integrada ao bosque sagrado de Osun-Osogbo, Nigéria.',
-    description: 'Referência visual para peças em que natureza, base, postura e elementos simbólicos fazem parte da composição.',
-    concept: baseConcept({ title: 'Referência de mata personalizada', primaryColor: '#496248', secondaryColor: '#d8c8aa', accentColor: '#a95e3f', surface: 'multicolor', accessory: 'staff' }),
-  },
-  {
-    id: 'religioso-catolico', group: 'Religioso', subgroup: 'Católico',
-    title: 'Santos e devoções', trendLabel: 'devocional premium',
-    imageSrc: assets.maria,
-    imageAlt: 'Escultura devocional de Maria em composição clara.',
-    description: 'Peças devocionais personalizadas a partir de imagens de referência fornecidas pelo cliente.',
-    concept: baseConcept({ title: 'Peça devocional personalizada', primaryColor: '#6e85a7', secondaryColor: '#efe7d8', accentColor: '#c79e52', surface: 'stone', headwear: 'veil', accessory: 'book' }),
-  },
-  {
-    id: 'religioso-outros', group: 'Religioso', subgroup: 'Outras origens',
-    title: 'Outras referências religiosas', trendLabel: 'escultura contemplativa',
-    imageSrc: assets.buddha,
-    imageAlt: 'Escultura de Buddha usada como exemplo de outras tradições religiosas.',
-    description: 'Envie a referência específica para criarmos uma prévia respeitando os detalhes fornecidos.',
-    concept: baseConcept({ title: 'Referência religiosa personalizada', primaryColor: '#756a8a', secondaryColor: '#eee7dc', accentColor: '#c99f54', surface: 'matte' }),
-  },
-  {
-    id: 'pet', group: 'Pets', subgroup: 'Pets', title: 'Seu pet em miniatura', trendLabel: 'pet · presente emocional',
-    imageSrc: assets.pet,
-    imageAlt: 'Pequena figura de cachorro usada como referência de miniatura animal.',
-    description: 'Use uma foto do seu cão, gato ou outro pet como referência para a peça.',
-    concept: baseConcept({ title: 'Pet personalizado', archetype: 'animal', primaryColor: '#9b6949', secondaryColor: '#e8c8a3', accentColor: '#5e7058', surface: 'matte' }),
-  },
-  {
-    id: 'casal', group: 'Pessoas', subgroup: 'Casais e família', title: 'Casal ou família', trendLabel: 'presente personalizado',
-    imageSrc: assets.casal,
-    imageAlt: 'Par de figuras representando um casal, referência de presente personalizado.',
-    description: 'Uma lembrança feita a partir de uma foto e dos detalhes que você quiser preservar.',
-    concept: baseConcept({ title: 'Casal personalizado', primaryColor: '#a86d68', secondaryColor: '#efe4db', accentColor: '#d09b57', surface: 'multicolor', pose: 'open-arms' }),
-  },
-  {
-    id: 'profissao', group: 'Pessoas', subgroup: 'Profissões', title: 'Profissão em miniatura', trendLabel: 'homenagem profissional',
-    imageSrc: assets.profissao,
-    imageAlt: 'Escultura de busto profissional usada como referência de homenagem personalizada.',
-    description: 'Uniforme, ferramentas, postura e elementos do trabalho podem ser adaptados à profissão escolhida.',
-    concept: baseConcept({ title: 'Profissão personalizada', primaryColor: '#5a7187', secondaryColor: '#e8ecef', accentColor: '#c29a4a', accessory: 'tool', surface: 'multicolor' }),
-  },
-  {
-    id: 'memorial', group: 'Pessoas', subgroup: 'Memorial', title: 'Busto ou peça memorial', trendLabel: 'memória · busto',
-    imageSrc: assets.memorial,
-    imageAlt: 'Busto de mármore usado como referência de escultura memorial.',
-    description: 'Prévia respeitosa baseada nas imagens e detalhes fornecidos pelo cliente.',
-    concept: baseConcept({ title: 'Peça memorial personalizada', primaryColor: '#a79b88', secondaryColor: '#ddd3c4', accentColor: '#756a5b', surface: 'stone' }),
-  },
-  {
-    id: 'veiculo', group: 'Veículos', subgroup: 'Carros e motos', title: 'Seu carro ou sua moto', trendLabel: 'réplica sob referência',
-    imageSrc: assets.moto,
-    imageAlt: 'Motocicleta usada como referência visual para miniatura personalizada de veículo.',
-    description: 'Cor, rodas, acessórios e detalhes específicos do veículo podem orientar a prévia conceitual.',
-    concept: baseConcept({ title: 'Veículo personalizado', archetype: 'vehicle', primaryColor: '#3f5871', secondaryColor: '#c8d0d7', accentColor: '#d09a3f', baseShape: 'square', surface: 'multicolor' }),
-  },
-  {
-    id: 'casa', group: 'Arquitetura', subgroup: 'Casas e lugares', title: 'Casa ou lugar especial', trendLabel: 'maquete afetiva',
-    imageSrc: assets.casa,
-    imageAlt: 'Modelo em miniatura de uma casa usado como referência de maquete arquitetônica.',
-    description: 'Uma miniatura arquitetônica inspirada na fachada ou no lugar que você enviar.',
-    concept: baseConcept({ title: 'Casa personalizada', archetype: 'architecture', primaryColor: '#c6ad87', secondaryColor: '#687965', accentColor: '#9f5844', baseShape: 'square', surface: 'matte' }),
-  },
-  {
-    id: 'rpg', group: 'Autoral', subgroup: 'RPG e personagens próprios', title: 'Personagem autoral', trendLabel: 'colecionável autoral',
-    imageSrc: assets.autoral,
-    imageAlt: 'Pequena figura humana usada como referência visual de peça autoral.',
-    description: 'Transforme um personagem criado por você em uma peça decorativa original.',
-    concept: baseConcept({ title: 'Personagem autoral', primaryColor: '#635a7e', secondaryColor: '#cbbdde', accentColor: '#c89a45', surface: 'multicolor', accessory: 'shield', pose: 'one-arm-raised' }),
-  },
-]
+export function cloneConcept(item?: CatalogItem): ConceptSpec {
+  if (!item) return fallbackConcept('', 'Outro', undefined)
+  return JSON.parse(JSON.stringify(item.concept)) as ConceptSpec
+}
 
-export const groups = ['Todos', 'Religioso', 'Pets', 'Pessoas', 'Veículos', 'Arquitetura', 'Autoral']
+export function fallbackConcept(description: string, niche: string, selected?: CatalogItem): ConceptSpec {
+  const base = selected ? cloneConcept(selected) : {
+    title: 'Peça personalizada', subtitle: 'Prévia conceitual gerada localmente', archetype: 'human' as const,
+    primaryColor: '#b98b5d', secondaryColor: '#e9dfcf', accentColor: '#6d8765', baseColor: '#2d2a27',
+    baseShape: 'round' as const, heightCm: 18, silhouette: 'balanced' as const, headwear: 'none' as const,
+    accessory: 'none' as const, pose: 'neutral' as const, surface: 'matte' as const, notes: [], source: 'fallback' as const,
+  }
+
+  const text = `${description} ${niche}`.toLowerCase()
+  for (const [word, color] of Object.entries(colorMap)) {
+    if (text.includes(word)) base.primaryColor = color
+  }
+  if (/cachorr|gato|pet|animal/.test(text)) base.archetype = 'animal'
+  if (/carro|moto|ve[ií]culo/.test(text)) base.archetype = 'vehicle'
+  if (/casa|fachada|pr[eé]dio|arquitet/.test(text)) base.archetype = 'architecture'
+  if (/busto|memorial|pessoa|santo|orix|entidade|caboclo|profiss|casal/.test(text)) base.archetype = 'human'
+  if (/iemanj|yemanj/.test(text)) {
+    base.title = 'Iemanjá — referência personalizada'
+    base.primaryColor = '#89aed7'
+    base.secondaryColor = '#edf4fb'
+    base.accentColor = '#d2b46d'
+    base.baseColor = '#d7dce2'
+    base.surface = 'multicolor'
+    base.headwear = 'crown'
+    base.pose = 'open-arms'
+  }
+  if (/coroa|tiara/.test(text)) base.headwear = 'crown'
+  if (/chap[eé]u/.test(text)) base.headwear = 'hat'
+  if (/v[eé]u|manto/.test(text)) base.headwear = 'veil'
+  if (/cajado|bengala|lan[cç]a/.test(text)) base.accessory = 'staff'
+  if (/livro/.test(text)) base.accessory = 'book'
+  if (/flor/.test(text)) base.accessory = 'flower'
+  if (/escudo/.test(text)) base.accessory = 'shield'
+  if (/bra[cç]o.*aberto|bra[cç]os.*abertos/.test(text)) base.pose = 'open-arms'
+  base.subtitle = selected ? `Inspirado em ${selected.title}` : 'Prévia conceitual gerada sem IA'
+  base.notes = description ? [description.slice(0, 160)] : ['Ajuste cores, tamanho e detalhes antes do orçamento.']
+  base.source = selected ? 'catalog' : 'fallback'
+  return base
+}
+
+export function sanitizeConcept(input: Partial<ConceptSpec>, fallback: ConceptSpec): ConceptSpec {
+  const archetypes = ['human', 'animal', 'vehicle', 'architecture', 'symbolic'] as const
+  const bases = ['round', 'square', 'organic'] as const
+  const silhouettes = ['slim', 'balanced', 'broad'] as const
+  const headwears = ['none', 'crown', 'hat', 'veil', 'hood'] as const
+  const accessories = ['none', 'staff', 'book', 'flower', 'shield', 'tool'] as const
+  const poses = ['neutral', 'open-arms', 'one-arm-raised'] as const
+  const surfaces = ['matte', 'stone', 'bronze', 'multicolor'] as const
+  const pick = <T extends readonly string[]>(value: unknown, allowed: T, fb: T[number]) =>
+    typeof value === 'string' && allowed.includes(value as T[number]) ? value as T[number] : fb
+  const hex = (value: unknown, fb: string) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fb
+
+  return {
+    title: typeof input.title === 'string' && input.title.trim() ? input.title.slice(0, 80) : fallback.title,
+    subtitle: typeof input.subtitle === 'string' && input.subtitle.trim() ? input.subtitle.slice(0, 120) : fallback.subtitle,
+    archetype: pick(input.archetype, archetypes, fallback.archetype),
+    primaryColor: hex(input.primaryColor, fallback.primaryColor),
+    secondaryColor: hex(input.secondaryColor, fallback.secondaryColor),
+    accentColor: hex(input.accentColor, fallback.accentColor),
+    baseColor: hex(input.baseColor, fallback.baseColor),
+    baseShape: pick(input.baseShape, bases, fallback.baseShape),
+    heightCm: Math.max(8, Math.min(30, Number(input.heightCm) || fallback.heightCm)),
+    silhouette: pick(input.silhouette, silhouettes, fallback.silhouette),
+    headwear: pick(input.headwear, headwears, fallback.headwear),
+    accessory: pick(input.accessory, accessories, fallback.accessory),
+    pose: pick(input.pose, poses, fallback.pose),
+    surface: pick(input.surface, surfaces, fallback.surface),
+    notes: Array.isArray(input.notes) ? input.notes.filter((x): x is string => typeof x === 'string').slice(0, 5).map(x => x.slice(0, 140)) : fallback.notes,
+    source: input.source === 'gemini' ? 'gemini' : fallback.source,
+  }
+}
