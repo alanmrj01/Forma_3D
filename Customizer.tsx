@@ -118,20 +118,20 @@ export function Customizer({ selectedItem, onSelectedItemChange }: Props) {
   return (
     <section className="customizer-section" id="criar">
       <div className="container">
-        <div className="section-heading customizer-heading">
+        <div className="section-heading customizer-heading" data-reveal>
           <span className="eyebrow">SUA PEÇA COMEÇA AQUI</span>
           <h2>Insira sua imagem ou descreva. <em>Veja como seria em 3D.</em></h2>
-          <p>A IA é usada somente quando há uma referência livre para interpretar. A montagem e a visualização 3D são feitas de forma determinística no próprio site.</p>
+          <p>Comece por uma referência pronta ou envie a sua. A IA só entra quando precisa interpretar uma imagem ou descrição livre; a visualização usa um modelo 3D real otimizado para web.</p>
         </div>
 
-        <div className="customizer-grid">
+        <div className="customizer-grid" data-reveal>
           <div className="customizer-form">
             <div className={`selected-reference${selectedItem ? ' has-reference' : ''}`}>
               {selectedItem && <img className="selected-reference-thumb" src={selectedItem.imageSrc} alt="" aria-hidden="true" />}
               <div className="selected-reference-copy">
                 <span>Inspiração atual</span>
                 <strong>{selectedLabel}</strong>
-                <small>{selectedItem ? 'Referência aplicada imediatamente à prévia 3D, sem consumir IA.' : 'Envie uma imagem ou descreva livremente.'}</small>
+                <small>{selectedItem ? 'Referência aplicada imediatamente ao pedido e à direção visual, sem consumir IA.' : 'Envie uma imagem ou descreva livremente.'}</small>
               </div>
               {selectedItem && <button type="button" onClick={() => { onSelectedItemChange(null); setNiche('Outro') }}>Remover seleção</button>}
             </div>
@@ -170,15 +170,14 @@ export function Customizer({ selectedItem, onSelectedItemChange }: Props) {
             <div className="viewer-title-row"><div><span>PRÉVIA INTERATIVA</span><h3>{concept.title}</h3></div><span className={`source-badge source-badge--${concept.source}`}>{concept.source === 'gemini' ? 'IA usada na interpretação' : concept.source === 'catalog' ? 'Sem IA · catálogo' : 'Sem IA · fallback'}</span></div>
             <StatueViewer concept={concept} />
             <div className="color-controls">
-              <label>Principal <input type="color" value={concept.primaryColor} onChange={e => updateColor('primaryColor', e.target.value)} /></label>
-              <label>Secundária <input type="color" value={concept.secondaryColor} onChange={e => updateColor('secondaryColor', e.target.value)} /></label>
-              <label>Detalhes <input type="color" value={concept.accentColor} onChange={e => updateColor('accentColor', e.target.value)} /></label>
+              <label>Tom da prévia <input type="color" value={concept.primaryColor} onChange={e => updateColor('primaryColor', e.target.value)} /></label>
+              <span className="color-note">O acabamento final pode combinar outras cores e detalhes após a aprovação.</span>
             </div>
           </div>
         </div>
 
-        <div className="environment-section">
-          <div className="section-heading section-heading--compact"><span className="eyebrow">NO AMBIENTE</span><h2>Veja a escala e a presença da peça antes de produzir.</h2><p>São simulações 3D do mesmo conceito — não imagens geradas novamente por IA.</p></div>
+        <div className="environment-section" data-reveal>
+          <div className="section-heading section-heading--compact"><span className="eyebrow">NO AMBIENTE</span><h2>Veja a escala e a presença da peça antes de produzir.</h2><p>O mesmo modelo 3D é inserido em diferentes contextos para ajudar a perceber presença e escala — sem novas consultas de IA.</p></div>
           <div className="environment-grid">
             <article><StatueViewer concept={concept} compact sceneVariant="shelf" interactive={false} /><h3>Prateleira</h3><p>Referência de presença em uma superfície neutra.</p></article>
             <article><StatueViewer concept={concept} compact sceneVariant="bookcase" interactive={false} /><h3>Estante</h3><p>Comparação visual com livros e objetos decorativos.</p></article>
@@ -186,7 +185,7 @@ export function Customizer({ selectedItem, onSelectedItemChange }: Props) {
           </div>
         </div>
 
-        <div className="order-bridge">
+        <div className="order-bridge" data-reveal>
           <div><span className="eyebrow">GOSTOU DA DIREÇÃO?</span><h2>Leve essa referência para um orçamento real.</h2><p>A prévia é conceitual. Antes de imprimir, o modelo final passa por ajuste técnico e validação para fabricação.</p></div>
           <button className="button button--dark" type="button" onClick={() => setShowOrder(v => !v)}>{showOrder ? 'Fechar formulário' : 'Quero orçamento desta peça'}</button>
         </div>

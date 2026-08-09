@@ -1,4 +1,4 @@
-# Forma 3D — MVP 1.2.2
+# Forma 3D — MVP 1.3.1
 
 Site React + Vite + TypeScript para catálogo e personalização de estatuetas, com viewer 3D livre, referências visuais reais e uso mínimo de IA.
 
@@ -7,12 +7,12 @@ Site React + Vite + TypeScript para catálogo e personalização de estatuetas, 
 - Identidade oficial **Forma 3D**.
 - Tema mais profissional, responsivo e mobile-first, com hover, profundidade, movimento sutil e reveal no scroll.
 - Catálogo neutro por nichos, com ênfase em `Religioso > Origem Africana`.
-- Imagens reais de referência obtidas em acervos com licenças abertas; créditos em `/creditos-imagens.html`.
+- Imagens reais de referência baixadas para o próprio projeto e empacotadas pelo Vite; não dependem de URLs externas em runtime. Os créditos de origem ficam em `creditos-imagens.html`.
 - Clique em qualquer amostra aplica imediatamente o conceito daquela referência ao viewer 3D sem consumir IA e leva o usuário à área de personalização.
 - Upload por clique ou arrastar/soltar de JPG/PNG/WEBP.
 - Campo de descrição, estilo e tamanho.
-- Viewer real em Three.js + `OrbitControls`, com giro livre por mouse/toque, zoom e acesso praticamente completo a ângulos superiores e inferiores.
-- Prévia procedural construída deterministicamente no navegador para humano, animal, veículo, arquitetura e simbólico.
+- Viewer real em Three.js + `OrbitControls`, agora renderizando uma malha detalhada derivada do arquivo `iemanja.3mf` enviado pelo usuário, otimizada para web e incorporada como texto Base64 em `iemanja-model.b64.txt`, com giro 360°, zoom, pan e visão inferior totalmente liberada.
+- O antigo boneco procedural não é mais usado na interface: todas as áreas 3D exibem o mesmo modelo detalhado de Iemanjá como referência visual enquanto a personalização final não possui uma malha própria.
 - Três simulações 3D de ambiente (prateleira, estante e mesa), reutilizando o mesmo conceito sem novas consultas à IA.
 - Ajuste de cores ao vivo.
 - Formulário de orçamento via Netlify Forms (`pedido-personalizado`).
@@ -69,7 +69,7 @@ A função nunca envia a chave para o cliente e os logs usam apenas o índice da
 
 ## Imagens do catálogo
 
-A pesquisa de mercado foi usada para orientar a linguagem visual das amostras — close de peça, objeto isolado, presente personalizado, busto, veículo sob referência e maquete — mas o projeto **não copia fotos comerciais de vendedores**. Para evitar dependência externa e problemas de licença, o catálogo final usa imagens reais de acervos abertos, hospedadas localmente no próprio site e acompanhadas por uma página de créditos.
+A pesquisa de mercado foi usada para orientar a linguagem visual das amostras — close de peça, objeto isolado, presente personalizado, busto, veículo sob referência, maquete e estatuária religiosa. O catálogo usa arquivos de imagem baixados e armazenados no próprio projeto, evitando hotlink e imagens quebradas. As referências de origem/licença ficam em `creditos-imagens.html`.
 
 ## Desenvolvimento
 
@@ -100,8 +100,12 @@ Antes do deploy, configure as variáveis descritas em `CONFIGURAR_GEMINI_NETLIFY
 
 ## Estrutura
 
-Os arquivos principais do frontend ficam na raiz para reduzir problemas de importação no StackBlitz/GitHub. Pastas adicionais existem apenas para recursos que precisam delas (`public/catalog` e `netlify/functions`).
+Os arquivos do frontend e os assets visuais usados pelo Vite ficam diretamente na raiz para reduzir problemas de upload no GitHub/StackBlitz. A única pasta funcional obrigatória é `netlify/functions`.
 
 
 ### Inicialização automática no StackBlitz
-A versão 1.2.2 inclui `.stackblitzrc` explícito e scripts `dev`/`start` para reforçar a inicialização automática após a instalação das dependências.
+A versão 1.3.1 mantém `.stackblitzrc` explícito e scripts `dev`/`start`. O projeto não inclui `package-lock.json`; o StackBlitz gera o lock a partir do `package.json` válido ao instalar as dependências.
+
+
+## Proteção StackBlitz 1.3.1
+Esta distribuição não contém imagens JPG/PNG/WEBP nem GLB binário. As imagens são SVGs locais autocontidos e o modelo 3D é armazenado em Base64 textual. Isso reduz o risco de um upload ao GitHub substituir um `.tsx` por um arquivo binário. `npm run dev` executa `verify-project.mjs` antes de iniciar o Vite.

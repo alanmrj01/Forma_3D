@@ -93,12 +93,12 @@ export default function App() {
                 </div>
               </article>
               <article className="hero-info-card hero-info-card--top float-card">
-                <span>Experiência profissional</span>
-                <strong>Hover, movimento e seleção visual por nicho</strong>
+                <span>ANTES DE PRODUZIR</span>
+                <strong>Veja a peça em 3D e aprove a direção antes do orçamento.</strong>
               </article>
               <article className="hero-info-card hero-info-card--bottom float-card">
-                <span>Fluxo objetivo</span>
-                <strong>Escolha uma imagem → gere a prévia → ajuste → peça orçamento</strong>
+                <span>FEITO SOB REFERÊNCIA</span>
+                <strong>Imagem ou descrição → prévia → ajustes → produção.</strong>
               </article>
             </div>
           </div>
@@ -197,14 +197,14 @@ export default function App() {
         <section className="ai-section section">
           <div className="container ai-layout" data-reveal>
             <div>
-              <span className="eyebrow">ARQUITETURA DE IA ENXUTA</span>
-              <h2>O site continua funcional mesmo quando a cota gratuita não responde.</h2>
+              <span className="eyebrow">MENOS INCERTEZA ANTES DO PEDIDO</span>
+              <h2>Você não precisa imaginar como a ideia pode ficar.</h2>
             </div>
             <div className="ai-points">
-              <p><b>Sem referência livre:</b> catálogo e parâmetros já geram a prévia sem depender de IA.</p>
-              <p><b>Com imagem ou descrição:</b> Gemini interpreta somente características visuais e estruturais.</p>
-              <p><b>429, 503 ou timeout:</b> há fallback determinístico para não travar a experiência do usuário.</p>
-              <p><b>Preview ≠ arquivo final:</b> a peça para fabricação ainda passa por preparação técnica antes da impressão.</p>
+              <p><b>Comece do jeito mais simples:</b> escolha uma referência do catálogo, envie uma imagem ou descreva o que deseja.</p>
+              <p><b>Veja antes:</b> explore a peça em 3D, inclusive por baixo, por cima e por trás.</p>
+              <p><b>Ajuste a direção:</b> tamanho, acabamento e detalhes entram no pedido antes da produção.</p>
+              <p><b>IA só quando ajuda:</b> ela entra apenas para interpretar referências livres; o fluxo não depende dela para funcionar.</p>
             </div>
           </div>
         </section>
@@ -255,7 +255,6 @@ export default function App() {
             </span>
           </div>
           <p>Prévia conceitual interativa • fabricação sob validação técnica</p>
-          <a className="footer-link" href="/creditos-imagens.html" target="_blank" rel="noreferrer">Créditos das imagens</a>
           <span>© {new Date().getFullYear()}</span>
         </div>
       </footer>
